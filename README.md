@@ -1,6 +1,8 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F172A,100:22D3C7&height=200&section=header&text=RUDRA%20SHARMA&fontSize=52&fontColor=E2F5F3&fontAlignY=38&desc=AI%20%C3%97%20DATA%20%C3%97%20SYSTEMS&descAlignY=58&descSize=18&animation=fadeIn" width="100%" alt="header" />
+<a href="https://rudrasharma3.github.io/Portfolio/">
+  <img src="./assets/profile-card.svg" width="100%" alt="Rudra Sharma: animated ASCII portrait assembling from a particle sphere, next to a terminal-style system-info panel" />
+</a>
 
 [![Typing SVG](https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=18&duration=3200&pause=1100&color=22D3C7&center=true&vCenter=true&width=650&lines=Architecting+production+RAG+%26+multi-agent+systems;Building+distributed+data+pipelines+on+Spark+%2F+Databricks;Shipping+FastAPI+services+backed+by+PostgreSQL+RLS;Engineer+the+environment+in+which+AI+writes+code.)](https://rudrasharma3.github.io/Portfolio/)
 
@@ -164,6 +166,15 @@ SmartBridge                         Generative AI Intern          Jun 2025 — J
 - **B.Tech, Computer Science (AI/ML)** — UPES Dehradun · CGPA 8.0/10 · 2022–2026
 - **Microsoft Certified: Azure AI Engineer Associate** — `957CF25F904A0B46`
 - 25+ Google Cloud Skill Badges · 120+ DSA problems on LeetCode · HackerRank Java Gold
+
+<br/>
+
+## → Contribution City
+
+<div align="center">
+<img src="./profile-3d-contrib/profile-night-green.svg" width="100%" alt="A year of commits, built as a 3D city" />
+<sub>Every building is a day; taller means more contributions.</sub>
+</div>
 
 <br/>
 
