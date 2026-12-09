@@ -1,5 +1,6 @@
-# Refreshes the Contribution City card (assets/contrib-city.svg) with exact
-# numbers from the GitHub GraphQL API and commits it back to the branch.
+# Refreshes the GitHub Stats and Contribution City cards (assets/github-stats.svg,
+# assets/contrib-city.svg) with exact numbers from the GitHub API and commits
+# them back to the branch.
 name: Profile data
 
 on:
@@ -43,8 +44,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/contrib-city.svg tools/profile-card/contrib-data.json
-          if git commit -m "chore: refresh contribution city"; then
+          git add assets/github-stats.svg assets/contrib-city.svg tools/profile-card/contrib-data.json
+          if git commit -m "chore: refresh profile stats"; then
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

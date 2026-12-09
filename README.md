@@ -48,6 +48,10 @@
 
 <br/><br/>
 
+<img src="./assets/github-stats.svg" width="100%" alt="GitHub stats: total stars, all-time commits, pull requests, issues and repos contributed to, the github-readme-stats rank, plus total contributions, current streak and longest streak with their dates" />
+
+<br/><br/>
+
 <img src="./assets/contrib-city.svg" width="100%" alt="Contribution City: the last year of GitHub contributions drawn as an isometric city, with streaks, stars, pull requests and public repos" />
 
 <br/><br/>
