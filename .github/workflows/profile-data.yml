@@ -1,0 +1,50 @@
+# Refreshes the Contribution City card (assets/contrib-city.svg) with exact
+# numbers from the GitHub GraphQL API and commits it back to the branch.
+name: Profile data
+
+on:
+  schedule: # daily
+    - cron: "41 17 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/profile-card/**"
+      - ".github/workflows/profile-data.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-data-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install font and Python deps
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q fonts-jetbrains-mono
+          pip install "fonttools[woff]"
+
+      - name: Fetch contributions and render
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python tools/profile-card/build_stats.py --fetch --login "${{ github.repository_owner }}"
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/contrib-city.svg tools/profile-card/contrib-data.json
+          if git commit -m "chore: refresh contribution city"; then
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
