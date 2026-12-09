@@ -19,8 +19,6 @@ downloaded on first run. On headless Linux MediaPipe also needs libegl1.
 from __future__ import annotations
 
 import argparse
-import base64
-import html
 import io
 import math
 import pathlib
@@ -32,6 +30,11 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from common import (  # noqa: E402  (run as a script from this folder)
+    CYAN, DIM, FAINT, GREEN, LABEL, PANEL, PANEL_DEEP, STROKE, TEAL, TEXT, VIOLET, BG, WIN,
+    ADV, esc, f1, font_face,
+)
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "profile-card.svg"
 
@@ -40,20 +43,13 @@ MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/image_segmenter/"
     "selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite"
 )
-FONT_DIRS = [
-    pathlib.Path("/usr/share/fonts/truetype/jetbrains-mono"),
-    pathlib.Path.home() / ".local/share/fonts",
-    pathlib.Path("/Library/Fonts"),
-    pathlib.Path.home() / "Library/Fonts",
-]
-
 # --------------------------------------------------------------------------
 # Card content
 # --------------------------------------------------------------------------
 HEADER_LEFT = ("RudraSharma3", " / README.md")
-HEADER_RIGHT = "rudra@bytepx ~ $ ./profile --live"
+HEADER_RIGHT = "~ $ ./profile --live"
 NAME = "Rudra Sharma"
-PROMPT = ("rudra@bytepx", ":~$ ", "whoami")
+PROMPT = ("~", " $ ", "whoami")
 FOOTER_RIGHT = "AI AGENTS / RAG / DATA SYSTEMS"
 
 # ("kv", key, value) | ("sec", title) | ("end", text)
@@ -64,9 +60,9 @@ LINES = [
     ("kv", "Cert", "Azure AI Engineer Associate"),
     ("kv", "Status", "● Open to AI & Data roles"),
     ("sec", "BUILD.LOG"),
-    ("kv", "AI-OS", "Agentic dev operating layer"),
-    ("kv", "VoxContext", "Hybrid RAG + hallucination guard"),
-    ("kv", "DataPurge", "Async multi-tenant data SaaS"),
+    ("kv", "AI-OS", "Guardrail OS for AI coding agents"),
+    ("kv", "VoxContext", "Hybrid RAG · BM25 + RRF · grounded"),
+    ("kv", "DataPurge", "Data-cleansing studio · 99.9% acc"),
     ("kv", "Birbal 2.0", "Bilingual enterprise RAG"),
     ("sec", "STACK.MAP"),
     ("kv", "AI/ML", "PyTorch · LangChain · Qdrant"),
@@ -81,19 +77,8 @@ LINES = [
 # --------------------------------------------------------------------------
 # Palette & geometry (viewBox units)
 # --------------------------------------------------------------------------
-BG = "#060A14"
-WIN = "#0A1020"
-PANEL_L = "#050913"
-PANEL_R = "#070D1C"
-STROKE = "#18233D"
-CYAN = "#22D3C7"
-TEAL = "#5EEAD4"
-VIOLET = "#A78BFA"
-TEXT = "#E2E8F0"
-DIM = "#64748B"
-FAINT = "#334155"
-LABEL = "#3A7F95"
-GREEN = "#4ADE80"
+PANEL_L = PANEL_DEEP
+PANEL_R = PANEL
 
 W, H = 1200, 720
 LP = (44, 108, 520, 530)  # left panel x, y, w, h
@@ -101,7 +86,6 @@ RP = (584, 108, 572, 530)  # right panel
 PORTRAIT = (64, 146, 480, 466)  # portrait area x, y, w, h
 
 FS_ART = 6.6  # portrait font size
-ADV = 0.6  # JetBrains Mono advance width (em)
 LINE_FS = 13
 RAMP = ".:-=+*#%@"
 # Brightness classes for portrait characters (lower bound of value, fill colour).
@@ -199,49 +183,8 @@ def to_ascii(rgb, mask, cat, cols, rows, cell_aspect, bottom):
 
 
 # --------------------------------------------------------------------------
-# Font
-# --------------------------------------------------------------------------
-def find_font(name: str) -> pathlib.Path:
-    for d in FONT_DIRS:
-        p = d / name
-        if p.exists():
-            return p
-    raise SystemExit(f"Font {name} not found; install JetBrains Mono (OFL) first.")
-
-
-def font_face(family: str, file: str, weight: int, text: str) -> str:
-    from fontTools import subset
-
-    opts = subset.Options()
-    opts.flavor = "woff2"
-    opts.layout_features = []
-    opts.hinting = False
-    opts.desubroutinize = True
-    font = subset.load_font(str(find_font(file)), opts)
-    sub = subset.Subsetter(opts)
-    sub.populate(text=text)
-    sub.subset(font)
-    buf = io.BytesIO()
-    subset.save_font(font, buf, opts)
-    b64 = base64.b64encode(buf.getvalue()).decode()
-    return (
-        f"@font-face{{font-family:'{family}';font-weight:{weight};"
-        f"src:url(data:font/woff2;base64,{b64}) format('woff2')}}"
-    )
-
-
-# --------------------------------------------------------------------------
 # SVG
 # --------------------------------------------------------------------------
-def esc(s: str) -> str:
-    return html.escape(s, quote=False)
-
-
-def f1(x: float) -> str:
-    s = f"{x:.1f}"
-    return s[:-2] if s.endswith(".0") else s
-
-
 def build_svg(grid, values, centre, seed=7) -> str:
     rng = random.Random(seed)
     rows, cols = len(grid), len(grid[0])
@@ -435,7 +378,7 @@ text{{font-family:'JBM','JetBrains Mono','SFMono-Regular',Menlo,Consolas,'Libera
 <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED" stop-opacity=".9"/><stop offset=".5" stop-color="#1E3A5F" stop-opacity=".6"/><stop offset="1" stop-color="{CYAN}" stop-opacity=".9"/></linearGradient>
 <radialGradient id="artFill" gradientUnits="userSpaceOnUse" cx="{f1(ccx)}" cy="{f1(ccy)}" r="330"><stop offset="0" stop-color="#B8FFF6"/><stop offset=".35" stop-color="{CYAN}"/><stop offset="1" stop-color="#0B7285"/></radialGradient>
 <linearGradient id="name" x1="0" x2="1"><stop offset="0" stop-color="#F1FFFD"/><stop offset=".55" stop-color="{TEAL}"/><stop offset="1" stop-color="{VIOLET}"/></linearGradient>
-<linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{CYAN}" stop-opacity="0"/><stop offset=".55" stop-color="{CYAN}" stop-opacity=".16"/><stop offset=".9" stop-color="#9FFFF5" stop-opacity=".55"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></linearGradient>
+<linearGradient id="beamG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{CYAN}" stop-opacity="0"/><stop offset=".55" stop-color="{CYAN}" stop-opacity=".09"/><stop offset=".9" stop-color="#9FFFF5" stop-opacity=".32"/><stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></linearGradient>
 <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".75" fill="#10203A"/></pattern>
 <clipPath id="pclip"><rect x="{lpx}" y="{lpy}" width="{lpw}" height="{lph}" rx="10"/></clipPath>
 </defs>
